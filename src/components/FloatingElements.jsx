@@ -1,30 +1,55 @@
-const elements = ["💗", "🍬", "🧸", "💖", "✨"];
+const elements = [
+  { char: "💗", weight: 2 },
+  { char: "💖", weight: 2 },
+  { char: "✨", weight: 1 },
+  { char: "🧸", weight: 1 },
+  { char: "🍬", weight: 1 },
+  { char: "🎈", weight: 1 },
+  { char: "🌸", weight: 1 },
+];
 
 const FloatingElements = () => {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {Array.from({ length: 20 }).map((_, i) => {
-        const left = Math.random() * 100;
-        const delay = Math.random() * 10;
-        const size = Math.random() * 20 + 16;
-        const duration = Math.random() * 10 + 15;
-        const emoji = elements[Math.floor(Math.random() * elements.length)];
+  const items = Array.from({ length: 25 }).map((_, i) => {
+    const left = Math.random() * 100;
+    const delay = Math.random() * 20;
+    const size = Math.random() * 25 + 15;
+    const duration = Math.random() * 10 + 20;
+    const rotate = Math.random() * 360;
+    const speed = Math.random() * 0.5 + 0.5;
 
-        return (
-          <span
-            key={i}
-            className="floating-element absolute bottom-[-40px]"
-            style={{
-              left: `${left}%`,
-              animationDelay: `${delay}s`,
-              animationDuration: `${duration}s`,
-              fontSize: `${size}px`,
-            }}
-          >
-            {emoji}
-          </span>
-        );
-      })}
+    // Pick weighted element
+    const totalWeight = elements.reduce((acc, el) => acc + el.weight, 0);
+    let random = Math.random() * totalWeight;
+    let element = elements[0].char;
+    for (const el of elements) {
+      if (random < el.weight) {
+        element = el.char;
+        break;
+      }
+      random -= el.weight;
+    }
+
+    return { i, left, delay, size, duration, element, rotate, speed };
+  });
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      {items.map((item) => (
+        <span
+          key={item.i}
+          className="floating-element absolute bottom-[-50px]"
+          style={{
+            left: `${item.left}%`,
+            animationDelay: `${item.delay}s`,
+            animationDuration: `${item.duration}s`,
+            fontSize: `${item.size}px`,
+            filter: `blur(${Math.random() * 1}px)`,
+            transform: `rotate(${item.rotate}deg)`,
+          }}
+        >
+          {item.element}
+        </span>
+      ))}
     </div>
   );
 };
